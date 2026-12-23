@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мем-Баттл: Повтори Оригинальный Звук (67, FAHH, Rizz, Vine Boom...)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --bg-main: #090b14;
+      --card: rgba(20, 24, 42, 0.90);
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.24), transparent 38%),
+                  radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.18), transparent 36%),
+                  radial-gradient(circle at 50% 95%, rgba(244, 63, 94, 0.16), transparent 40%),
+                  var(--bg-main);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+    }
+    .pulse-ring {
+      animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .slide-up {
+      animation: slideUp 0.32s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .code-digit {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2em;
+    }
+    .score-fill {
+      transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    canvas.wave-canvas {
+      width: 100%;
+      height: 108px;
+      display: block;
+    }
+    .myinstants-frame-wrap {
+      width: 112px;
+      height: 158px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #f1f5f9;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      flex-shrink: 0;
+    }
+    .myinstants-frame-wrap iframe {
+      width: 110px;
+      height: 200px;
+      border: 0;
+      margin-top: -12px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.55); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-violet-500/40 selection:text-white">
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl border border-violet-400/30 bg-slate-900/95 px-4 py-3 text-sm font-medium text-white shadow-2xl"></div>
+
+  <div class="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6">
+    <!-- Top bar -->
+    <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-rose-500 text-2xl shadow-lg shadow-fuchsia-500/25">
+          🎤
+        </div>
+        <div>
+          <h1 class="text-lg font-black tracking-tight sm:text-xl">
+            МЕМ-БАТТЛ <span class="bg-gradient-to-r from-cyan-400 to-fuchsia-400 bg-clip-text text-transparent">ОРИГИНАЛЫ</span>
+          </h1>
+          <p class="text-xs text-slate-400">36 оригинальных мемов с Myinstants: 67, Tralalero, Tung Tung, Sigma, FAHHH, GET OUT, Rizz, Кто пчёлок уважает и др.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleVoiceBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-white">
+          <span id="voiceIcon">🔊</span>
+          <span class="hidden sm:inline">Озвучка очереди</span>
+        </button>
+        <button id="openSoundboardBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-violet-400/50 hover:text-white">
+          <span>🎵</span>
+          <span class="hidden sm:inline">Все мемы (36)</span>
+        </button>
+        <span id="netStatusBadge" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="netStatusText">Готово</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <section id="lobbyView" class="space-y-4">
+      <div class="grid gap-4 lg:grid-cols-12">
+        <!-- Create / Join Card -->
+        <div class="glass rounded-3xl p-5 shadow-xl lg:col-span-7">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-white sm:text-lg">Вход в комнату (до 5 игроков)</h2>
+            <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-[11px] font-bold text-violet-300">4-значный код</span>
+          </div>
+
+          <div class="mb-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="playerNameInput" class="mb-1.5 block text-xs font-semibold text-slate-300">Твой ник</label>
+              <input id="playerNameInput" type="text" maxlength="16" placeholder="Например, Артём" value="Хост"
+                class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm font-semibold text-white outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-500/30" />
+            </div>
+            <div>
+              <span class="mb-1.5 block text-xs font-semibold text-slate-300">Аватар</span>
+              <div id="avatarPicker" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-slate-900/80 p-1">
+            <button id="tabCreate" type="button" class="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 py-2.5 text-xs font-bold text-white shadow transition sm:text-sm">
+              Создать (Хост)
+            </button>
+            <button id="tabJoin" type="button" class="rounded-xl py-2.5 text-xs font-bold text-slate-400 transition hover:text-white sm:text-sm">
+              Подключиться по коду
+            </button>
+          </div>
+
+          <div id="createPanel" class="space-y-4">
+            <div class="rounded-2xl border border-slate-700/80 bg-slate-900/60 p-4">
+              <div class="mb-3 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="roundsSelect" class="mb-1 block text-xs font-semibold text-slate-400">Раундов на игрока</label>
+                  <select id="roundsSelect" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-cyan-400">
+                    <option value="2">2 раунда (быстро)</option>
+                    <option value="3" selected>3 раунда (классика)</option>
+                    <option value="5">5 раундов (марафон)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="packSelect" class="mb-1 block text-xs font-semibold text-slate-400">Набор мемов</label>
+                  <select id="packSelect" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-cyan-400">
+                    <option value="all" selected>Все 36 оригиналов</option>
+                    <option value="new">🔥 Новые / Брейнрот (67, Tralalero, Tung Tung, Sigma, FAHH)</option>
+                    <option value="ru">🇷🇺 Ру-мемы и хиты (Кто пчёлок, FBI, Robert B Weide)</option>
+                    <option value="classic">🗿 Классика (Vine Boom, Bruh, Pipe)</option>
+                    <option value="gaming">🎮 Игры и звуки (Among Us, Discord, Apple Pay)</option>
+                  </select>
+                </div>
+              </div>
+              <button id="createRoomBtn" type="button" class="w-full rounded-2xl bg-gradient-to-r from-cyan-500 via-violet-500 to-fuchsia-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-violet-500/25 transition hover:brightness-110 active:scale-[0.99]">
+                Создать комнату и получить 4-значный код
+              </button>
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-400">
+              Оригинальные звуки загружаются напрямую через официальные виджеты <span class="font-semibold text-cyan-300">Myinstants</span> — жми прямо на кнопку звука внутри карточки во время раунда. Также можно загрузить любой свой MP3/WAV через «Все мемы».
+            </p>
+          </div>
+
+          <div id="joinPanel" class="hidden space-y-4">
+            <div class="rounded-2xl border border-slate-700/80 bg-slate-900/60 p-4 text-center">
+              <p class="mb-3 text-xs font-semibold text-slate-300">Введи 4 цифры кода комнаты</p>
+              <div class="mx-auto mb-3 flex max-w-[260px] justify-center gap-2">
+                <input id="joinCodeInput" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000"
+                  class="code-digit w-full rounded-2xl border border-cyan-500/40 bg-slate-950 px-4 py-3 text-center text-3xl font-black text-cyan-300 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30" />
+              </div>
+              <div class="mx-auto mb-4 grid max-w-[240px] grid-cols-3 gap-2">
+                <button type="button" data-digit="1" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">1</button>
+                <button type="button" data-digit="2" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">2</button>
+                <button type="button" data-digit="3" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">3</button>
+                <button type="button" data-digit="4" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">4</button>
+                <button type="button" data-digit="5" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">5</button>
+                <button type="button" data-digit="6" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">6</button>
+                <button type="button" data-digit="7" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">7</button>
+                <button type="button" data-digit="8" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">8</button>
+                <button type="button" data-digit="9" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">9</button>
+                <button type="button" id="keypadClearBtn" class="rounded-xl bg-rose-950/60 py-2.5 text-xs font-bold text-rose-300 transition hover:bg-rose-900/70">Сброс</button>
+                <button type="button" data-digit="0" class="keypad-btn rounded-xl bg-slate-800 py-2.5 text-base font-bold text-white transition hover:bg-slate-700">0</button>
+                <button type="button" id="keypadDelBtn" class="rounded-xl bg-slate-800 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-slate-700">⌫</button>
+              </div>
+              <button id="joinRoomBtn" type="button" class="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110">
+                Войти в комнату
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Queue Card -->
+        <div class="glass flex flex-col justify-between rounded-3xl p-5 shadow-xl lg:col-span-5">
+          <div>
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Комната и очередь</span>
+              <span id="playerCountBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-cyan-300">0 / 5</span>
+            </div>
+
+            <div id="roomCodeBox" class="mb-4 hidden rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-950/70 to-violet-950/70 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Код для подключения</div>
+                  <div id="roomCodeDisplay" class="code-digit text-3xl font-black text-white">----</div>
+                </div>
+                <button id="copyCodeBtn" type="button" class="rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-200 transition hover:bg-cyan-500/25">
+                  Копировать
+                </button>
+              </div>
+            </div>
+
+            <div id="queueList" class="mb-4 space-y-2">
+              <div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">
+                Нажми «Создать комнату» или введи 4-значный код друга, чтобы занять очередь.
+              </div>
+            </div>
+
+            <div id="addLocalPlayerWrap" class="mb-4 hidden">
+              <div class="flex gap-2">
+                <input id="localGuestName" type="text" maxlength="14" placeholder="Добавить игрока рядом..."
+                  class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-violet-400" />
+                <button id="addLocalGuestBtn" type="button" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-violet-300 transition hover:bg-slate-700">
+                  + В очередь
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button id="startGameBtn" type="button" disabled
+              class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-rose-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+              Начать игру (сначала хост)
+            </button>
+            <button id="quickSoloBtn" type="button"
+              class="w-full rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-white">
+              Быстрый старт (соло с оригиналом 67)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lobby meme preview -->
+      <div class="glass rounded-3xl p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">Оригинальные мем-звуки (жми на любой для предпрослушивания)</h3>
+          <div class="flex flex-wrap gap-1.5 text-[11px]" id="lobbyFilterBar">
+            <button type="button" data-filter="all" class="lobby-filter rounded-lg bg-violet-600 px-2.5 py-1 font-bold text-white">Все (36)</button>
+            <button type="button" data-filter="new" class="lobby-filter rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-slate-300 hover:text-white">🔥 Новые / Брейнрот</button>
+            <button type="button" data-filter="ru" class="lobby-filter rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-slate-300 hover:text-white">🇷🇺 Ру / ТикТок</button>
+            <button type="button" data-filter="classic" class="lobby-filter rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-slate-300 hover:text-white">🗿 Классика</button>
+            <button type="button" data-filter="gaming" class="lobby-filter rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-slate-300 hover:text-white">🎮 Игры</button>
+          </div>
+        </div>
+        <div id="lobbyMemeGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5"></div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="gameView" class="hidden space-y-4 slide-up">
+      <!-- Queue & Room strip -->
+      <div class="glass rounded-2xl p-3">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+            <span class="rounded-lg bg-cyan-500/20 px-2 py-0.5 text-cyan-300">КОД: <span id="gameCodeBadge" class="code-digit">0000</span></span>
+            <span id="roundBadge" class="rounded-lg bg-violet-500/20 px-2 py-0.5 text-violet-300">Раунд 1 / 3</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="announceTurnBtn" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white">
+              🔊 Озвучить очередь
+            </button>
+            <button id="leaveGameBtn" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-950/60">
+              Выйти
+            </button>
+          </div>
+        </div>
+        <div id="turnQueueStrip" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Main Stage -->
+      <div class="grid gap-4 lg:grid-cols-12">
+        <div class="glass rounded-3xl p-5 shadow-xl lg:col-span-8">
+          <!-- Active Turn Banner -->
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-fuchsia-500/30 bg-gradient-to-r from-fuchsia-950/60 via-violet-950/60 to-slate-900/60 px-4 py-3">
+            <div class="flex items-center gap-3">
+              <div id="activeTurnAvatar" class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800 text-2xl shadow-inner">👑</div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300" id="activeTurnRole">ХОД ХОСТА (1 / 1)</div>
+                <div id="activeTurnName" class="text-lg font-black text-white">Игрок</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">Очки в игре</div>
+              <div id="activeTurnPoints" class="text-xl font-black text-cyan-300">0</div>
+            </div>
+          </div>
+
+          <!-- Current Original Meme Sound Card -->
+          <div class="mb-5 rounded-2xl border border-slate-700/80 bg-slate-900/85 p-4">
+            <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+              <!-- Official Myinstants Embed Player -->
+              <div id="originalEmbedContainer" class="flex flex-col items-center gap-1.5">
+                <div class="myinstants-frame-wrap relative" id="embedFrameBox"></div>
+                <div id="cutProgressWrap" class="hidden w-[112px] overflow-hidden rounded-full bg-slate-800 h-1.5">
+                  <div id="cutProgressBar" class="h-full w-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-75"></div>
+                </div>
+                <div class="flex w-[112px] gap-1">
+                  <button id="stopEmbedNowBtn" type="button" class="flex-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-1.5 py-1 text-[10px] font-extrabold text-rose-200 transition hover:bg-rose-500/30">
+                    ⏹ Стоп
+                  </button>
+                  <button id="autoCutToggleBtn" type="button" title="Автоматически обрезать звук после популярной части" class="rounded-lg border border-amber-400/50 bg-amber-500/20 px-1.5 py-1 text-[10px] font-extrabold text-amber-200">
+                    ✂️ ВКЛ
+                  </button>
+                </div>
+                <div class="flex w-[112px] items-center justify-between gap-1">
+                  <button id="cutMinusBtn" type="button" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:bg-slate-700">−0.2</button>
+                  <span id="cutSecReadout" class="text-[10px] font-black text-amber-300 tabular-nums">2.5с</span>
+                  <button id="cutPlusBtn" type="button" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:bg-slate-700">+0.2</button>
+                </div>
+                <span id="cutHintText" class="max-w-[120px] text-center text-[10px] font-bold leading-tight text-amber-300">Авто-обрезка при клике</span>
+              </div>
+
+              <!-- Info + Mic Controls -->
+              <div class="flex flex-1 flex-col justify-between self-stretch text-center sm:text-left">
+                <div>
+                  <div class="mb-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <span id="memeEmoji" class="text-2xl">🔥</span>
+                    <h2 id="memeTitle" class="text-xl font-black text-white sm:text-2xl">67 (Six Seven)</h2>
+                    <span id="memeTag" class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">ТРЕНД</span>
+                  </div>
+                  <p id="memeDesc" class="mb-2 text-xs text-slate-300 sm:text-sm">Тот самый вирусный мем «Six Seven!»</p>
+                  <div id="clipCutBadge" class="mb-2 hidden inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-200"></div>
+                  <div class="mb-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <a id="openOriginalPageLink" href="https://www.myinstants.com/ru/instant/67-71609/" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-300 transition hover:bg-cyan-500/20">
+                      ↗ Открыть / скачать MP3
+                    </a>
+                    <button id="playBackupSynthBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white">
+                      🔊 Ориентир ритма
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Record Controls -->
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                    <button id="recordBtn" type="button" class="flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 px-5 py-3 text-sm font-black text-white shadow-xl shadow-rose-500/25 transition hover:brightness-110 active:scale-95">
+                      <span id="recordDot" class="h-3 w-3 rounded-full bg-white"></span>
+                      <span id="recordBtnText">Нажми и повтори звук</span>
+                    </button>
+                    <button id="playUserBtn" type="button" disabled class="rounded-2xl border border-slate-700 bg-slate-800 px-3.5 py-3 text-xs font-bold text-slate-200 transition hover:border-lime-400/50 disabled:cursor-not-allowed disabled:opacity-40">
+                      🎧 Мой звук
+                    </button>
+                    <button id="demoAttemptBtn" type="button" class="rounded-2xl border border-violet-500/40 bg-violet-500/15 px-3 py-3 text-xs font-bold text-violet-200 transition hover:bg-violet-500/25">
+                      🎲 Тест
+                    </button>
+                  </div>
+                  <p id="micStatus" class="text-[11px] text-slate-400">
+                    1) Нажми оригинальную кнопку слева. 2) Нажми «Нажми и повтори звук» и изобрази мем в микрофон!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM BAR & SIMILARITY SCALE (0-100) -->
+          <div class="rounded-2xl border border-violet-500/30 bg-slate-950/85 p-4 shadow-inner">
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <span class="font-bold uppercase tracking-wider text-slate-300">Полоса сравнения волн</span>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="flex items-center gap-1 text-cyan-300"><span class="h-2 w-2 rounded-full bg-cyan-400"></span> Оригинал</span>
+                <span class="flex items-center gap-1 text-fuchsia-300"><span class="h-2 w-2 rounded-full bg-fuchsia-400"></span> Твоя попытка</span>
+              </div>
+            </div>
+
+            <div class="relative mb-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90 p-2">
+              <canvas id="waveCanvas" class="wave-canvas"></canvas>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div id="liveLevelFill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"></div>
+              </div>
+            </div>
+
+            <!-- 0 - 100 Scale -->
+            <div class="space-y-2.5">
+              <div class="flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Насколько похоже</div>
+                  <div id="verdictText" class="text-sm font-bold text-slate-300">Ждём твою попытку...</div>
+                </div>
+                <div class="text-right">
+                  <span id="scoreNumber" class="text-4xl font-black tabular-nums text-white sm:text-5xl">—</span>
+                  <span class="text-base font-bold text-slate-400">/ 100</span>
+                </div>
+              </div>
+
+              <div class="relative h-6 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-900 p-0.5">
+                <div id="scoreBarFill" class="score-fill h-full w-0 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-lime-400"></div>
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-between px-3 text-[10px] font-bold text-white/60">
+                  <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-2 py-2">
+                  <div class="text-[10px] font-semibold uppercase text-slate-400">Ритм</div>
+                  <div id="metricEnv" class="text-sm font-black text-cyan-300">—</div>
+                </div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-2 py-2">
+                  <div class="text-[10px] font-semibold uppercase text-slate-400">Длительность</div>
+                  <div id="metricDur" class="text-sm font-black text-fuchsia-300">—</div>
+                </div>
+                <div class="rounded-xl border border-slate-800 bg-slate-900/80 px-2 py-2">
+                  <div class="text-[10px] font-semibold uppercase text-slate-400">Тон / Частота</div>
+                  <div id="metricPitch" class="text-sm font-black text-lime-300">—</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button id="changeMemeBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-bold text-slate-300 transition hover:text-white">
+                  Другой мем ↻
+                </button>
+                <button id="nextTurnBtn" type="button" disabled class="rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm">
+                  Следующий игрок →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="space-y-4 lg:col-span-4">
+          <div class="glass rounded-3xl p-4 shadow-xl">
+            <h3 class="mb-3 flex items-center justify-between text-sm font-extrabold text-white">
+              <span>Таблица очков</span>
+              <span class="text-xs font-semibold text-slate-400">макс. 5</span>
+            </h3>
+            <div id="leaderboardList" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-4 shadow-xl">
+            <h3 class="mb-3 text-sm font-extrabold text-white">Лента попыток</h3>
+            <div id="historyFeed" class="max-h-60 space-y-2 overflow-y-auto pr-1 text-xs">
+              <div class="rounded-xl bg-slate-900/60 p-3 text-center text-slate-500">Пока никто не повторил мем</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL PODIUM VIEW -->
+    <section id="resultView" class="hidden slide-up">
+      <div class="glass mx-auto max-w-2xl rounded-3xl p-6 text-center shadow-2xl sm:p-8">
+        <div class="mb-2 text-4xl">🏆</div>
+        <h2 class="mb-1 text-2xl font-black text-white sm:text-3xl">Финал Мем-Баттла!</h2>
+        <p id="winnerSubtitle" class="mb-6 text-sm text-slate-300">Поздравляем победителя!</p>
+        <div id="finalStandings" class="mb-6 space-y-2.5 text-left"></div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="playAgainBtn" type="button" class="rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110">
+            Сыграть ещё раз
+          </button>
+          <button id="backToLobbyBtn" type="button" class="rounded-2xl border border-slate-700 bg-slate-800 px-6 py-3 text-sm font-bold text-slate-200 transition hover:bg-slate-700">
+            В лобби
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Soundboard Modal -->
+  <div id="soundboardModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+    <div class="glass max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-5 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white">Все 36 оригинальных мемов + свой MP3</h3>
+          <p class="text-xs text-slate-400">Можно выбрать любой мем прямо в игру или загрузить скачанный MP3 для точного анализа волны</p>
+        </div>
+        <button id="closeSoundboardBtn" type="button" class="rounded-xl bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="mb-4 rounded-2xl border border-dashed border-cyan-500/40 bg-cyan-950/20 p-3.5">
+        <div class="mb-2 text-xs font-bold text-cyan-300">Загрузить скачанный оригинал MP3 / WAV / OGG (для 100% точного сравнения волн)</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="customSoundName" type="text" maxlength="20" placeholder="Название мема (напр. 67)" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none" />
+          <label class="cursor-pointer rounded-xl bg-cyan-500 px-3 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-400">
+            Выбрать файл
+            <input id="customSoundFile" type="file" accept="audio/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="mb-3"><input id="modalSearchInput" type="search" placeholder="Поиск мема (напр. 67, tralalero, tung tung, roblox, fbi)..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white outline-none focus:border-cyan-400" /></div>
+      <div id="modalSoundList" class="grid gap-2.5 sm:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AVATARS = ['👑', '😎', '🗿', '🤡', '🐸', '🦊', '🐱', '🤖', '🔥', '👽'];
+      const MAX_PLAYERS = 5;
+
+      // 22 VERIFIED OFFICIAL MYINSTANTS EMBED URLS
+      const MEME_SOUNDS = [
+        // NEW / VIRAL TRENDS
+        {
+          id: 'six_seven_main', name: '67 (Только хук!)', emoji: '🔥', pack: 'new', tag: '✂️ ~2.6 сек',
+          desc: 'Короткий вирусный выкрик «Six Seven!» без лишнего хвоста', dur: 2.6, zcr: 460, isShortCut: true,
+          clipNote: 'Брейнрот-отрывок: ~2.6 сек («67!!!»)',
+          embedUrl: 'https://www.myinstants.com/instant/67-sound-effect-93427/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/67-sound-effect-93427/'
+        },
+        {
+          id: 'six_seven_alt', name: 'Six Seven 67', emoji: '6️⃣7️⃣', pack: 'new', tag: 'ТРЕНД 67',
+          desc: 'Ещё одна популярная версия мема #sixseven', dur: 1.7, zcr: 420,
+          embedUrl: 'https://www.myinstants.com/instant/six-seven-67-24656/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/six-seven-67-24656/'
+        },
+        {
+          id: 'fahhh_main', name: 'FAAAH (Taileons)', emoji: '🗣️', pack: 'new', tag: 'НОВЫЙ ХИТ',
+          desc: 'Легендарный выкрик FAAAH (4.6M+ просмотров)', dur: 1.4, zcr: 680,
+          embedUrl: 'https://www.myinstants.com/instant/faaah-63455/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/faaah-63455/'
+        },
+        {
+          id: 'fahhh_orig', name: 'Original Fah', emoji: '😤', pack: 'new', tag: 'НОВЫЙ ХИТ',
+          desc: 'Оригинальный короткий «FAHH!»', dur: 1.1, zcr: 610,
+          embedUrl: 'https://www.myinstants.com/instant/original-fah-91906/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/original-fah-91906/'
+        },
+        {
+          id: 'fahhh_meme', name: 'Fahhh (TikTok)', emoji: '😭', pack: 'new', tag: 'НОВЫЙ ХИТ',
+          desc: 'Вирусная TikTok-версия крика Fahhh (2.8M+)', dur: 1.6, zcr: 590,
+          embedUrl: 'https://www.myinstants.com/instant/fahhh-42300/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/fahhh-42300/'
+        },
+        {
+          id: 'tuco_get_out', name: 'Tuco: GET OUT!', emoji: '🚪', pack: 'new', tag: 'ТРЕНД',
+          desc: 'Культовый ор «GET OUT!» (3.1M+ просмотров)', dur: 1.4, zcr: 740,
+          embedUrl: 'https://www.myinstants.com/instant/tuco-get-out-30566/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/tuco-get-out-30566/'
+        },
+        {
+          id: 'rizz', name: 'Rizz Sound Effect', emoji: '✨', pack: 'new', tag: 'ТРЕНД',
+          desc: 'Тот самый взгляд и звук Rizz (2.9M+ просмотров)', dur: 1.8, zcr: 320,
+          embedUrl: 'https://www.myinstants.com/instant/rizz-sound-effect-54189/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/rizz-sound-effect-54189/'
+        },
+        {
+          id: 'huh_cat', name: 'HUH? Cat Meme', emoji: '🐱', pack: 'new', tag: 'МЕМ-КОТ',
+          desc: 'Удивлённый кот с вопросительным «HUH?»', dur: 0.9, zcr: 520,
+          embedUrl: 'https://www.myinstants.com/instant/huh-cat-meme-88154/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/huh-cat-meme-88154/'
+        },
+        {
+          id: 'asian_huh', name: 'Asian Meme: Huh?', emoji: '❓', pack: 'new', tag: 'ТРЕНД',
+          desc: 'Вирусный короткий «Huh?» (1.1M+ просмотров)', dur: 0.8, zcr: 480,
+          embedUrl: 'https://www.myinstants.com/instant/asian-meme-huh-49043/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/asian-meme-huh-49043/'
+        },
+        {
+          id: 'chicken_tree', name: 'Chicken Screaming', emoji: '🐔', pack: 'new', tag: 'ТРЕНД',
+          desc: 'Истеричный крик петуха/курицы на дереве', dur: 2.1, zcr: 920,
+          embedUrl: 'https://www.myinstants.com/instant/chicken-on-tree-screaming-53890/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/chicken-on-tree-screaming-53890/'
+        },
+
+        {
+          id: 'tralalero', name: 'Tralalero Tralala (отрывок)', emoji: '🦈', pack: 'new', tag: '✂️ ~3.8 сек',
+          desc: 'Только вирусный хук «Tralalero Tralala!» (без длинной концовки)', dur: 3.8, zcr: 510, isShortCut: true,
+          clipNote: 'Брейнрот-отрывок: ~3.8 сек («Tralalero Tralala!»)',
+          embedUrl: 'https://www.myinstants.com/instant/tralalero-tralala-mem-65625/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/tralalero-tralala-mem-65625/'
+        },
+        {
+          id: 'tung_tung', name: 'Tung Tung Sahur (отрывок)', emoji: '🪵', pack: 'new', tag: '✂️ ~3.4 сек',
+          desc: 'Только вирусный отрывок «TUNG TUNG TUNG SAHUR!»', dur: 3.4, zcr: 370, isShortCut: true,
+          clipNote: 'Брейнрот-отрывок: ~3.4 сек («Tung Tung Tung Сахур!»)',
+          embedUrl: 'https://www.myinstants.com/instant/tung-tung-tung-sahur-47349/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/tung-tung-tung-sahur-47349/'
+        },
+        {
+          id: 'sigma', name: 'Sigma (отрывок)', emoji: '🗿', pack: 'new', tag: '✂️ ~3.0 сек',
+          desc: 'Только культовый момент «Sigma!» (короткий цикл)', dur: 3.0, zcr: 260, isShortCut: true,
+          clipNote: 'Брейнрот-отрывок: ~3.0 сек',
+          embedUrl: 'https://www.myinstants.com/instant/sigma-25200/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/sigma-25200/'
+        },
+        {
+          id: 'yippee', name: 'Yippee! (TBH)', emoji: '🎉', pack: 'new', tag: 'ТРЕНД',
+          desc: 'Радостный детский крик «Yippee!!»', dur: 1.3, zcr: 960,
+          embedUrl: 'https://www.myinstants.com/instant/yippee-meme-sound-effect-9727/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/yippee-meme-sound-effect-9727/'
+        },
+        {
+          id: 'emotional_damage', name: 'Emotional Damage', emoji: '💔', pack: 'ru', tag: 'ТИКТОК',
+          desc: 'Удар тапком + «EMOTIONAL DAMAGE!» (1.5M+)', dur: 1.7, zcr: 610,
+          embedUrl: 'https://www.myinstants.com/instant/emotional-damage-meme-74555/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/emotional-damage-meme-74555/'
+        },
+        {
+          id: 'kto_pchelok', name: 'Кто пчёлок уважает', emoji: '🐝', pack: 'ru', tag: 'РУ-МЕМ',
+          desc: 'Легендарный русский мем про пчёлок!', dur: 2.4, zcr: 430,
+          embedUrl: 'https://www.myinstants.com/instant/kto-pchelok-uvazhaet-98869/embed/',
+          pageUrl: 'https://www.myinstants.com/ru/instant/kto-pchelok-uvazhaet-98869/'
+        },
+        {
+          id: 'fbi_open_up', name: 'FBI Open Up!', emoji: '🚓', pack: 'ru', tag: 'ТИКТОК',
+          desc: 'Выбивание двери «FBI, OPEN UP!» (765K+)', dur: 2.0, zcr: 710,
+          embedUrl: 'https://www.myinstants.com/instant/fbi-open-up-3322/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/fbi-open-up-3322/'
+        },
+        {
+          id: 'robert_weide', name: 'Directed by Robert B Weide', emoji: '🎬', pack: 'ru', tag: 'МЕМ-ФИНАЛ',
+          desc: 'Музыка для самых неловких концовок (582K+)', dur: 2.6, zcr: 390,
+          embedUrl: 'https://www.myinstants.com/instant/directed-by-robert-b-weide-451/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/directed-by-robert-b-weide-451/'
+        },
+        {
+          id: 'coffin_dance', name: 'Coffin Dance', emoji: '⚰️', pack: 'ru', tag: 'ТИКТОК',
+          desc: 'Легендарные танцоры с гробом (Astronomia)', dur: 2.5, zcr: 540,
+          embedUrl: 'https://www.myinstants.com/instant/coffin-dance-5236/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/coffin-dance-5236/'
+        },
+        {
+          id: 'spongebob_later', name: 'A Few Moments Later', emoji: '🧽', pack: 'ru', tag: 'ТИКТОК',
+          desc: 'Закадровый голос из Губки Боба (1.1M+)', dur: 1.9, zcr: 350,
+          embedUrl: 'https://www.myinstants.com/instant/a-few-moments-later-sponge-bob-sfx-fun-80331/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/a-few-moments-later-sponge-bob-sfx-fun-80331/'
+        },
+        {
+          id: 'fart_reverb', name: 'Fart With Reverb', emoji: '💨', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'С мощным эхом (1.7M+ просмотров)', dur: 1.8, zcr: 190,
+          embedUrl: 'https://www.myinstants.com/instant/fart-with-reverb-17715/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/fart-with-reverb-17715/'
+        },
+        {
+          id: 'roblox_oof', name: 'ROBLOX Oof', emoji: '🟥', pack: 'gaming', tag: 'ИГРЫ',
+          desc: 'Культовый звук «Уф!» из Roblox (2.3M+)', dur: 0.75, zcr: 410,
+          embedUrl: 'https://www.myinstants.com/instant/roblox-oof/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/roblox-oof/'
+        },
+        {
+          id: 'minecraft_villager', name: 'Minecraft Житель', emoji: '🧑‍🌾', pack: 'gaming', tag: 'ИГРЫ',
+          desc: 'Классическое «Хммм!» деревенского жителя', dur: 1.0, zcr: 270,
+          embedUrl: 'https://www.myinstants.com/instant/minecraft-villager-94926/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/minecraft-villager-94926/'
+        },
+        {
+          id: 'mac_quack', name: 'Mac Quack (Утка)', emoji: '🦆', pack: 'gaming', tag: 'ЗВУКИ',
+          desc: 'Короткое смешное «Кря!» (1.1M+ просмотров)', dur: 0.65, zcr: 810,
+          embedUrl: 'https://www.myinstants.com/instant/mac-quack-83896/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/mac-quack-83896/'
+        },
+        // CLASSIC MEMES
+        {
+          id: 'vine_boom', name: 'Vine Boom (Оригинал)', emoji: '💥', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Тот самый легендарный бас-удар (12.4M+ просмотров)', dur: 1.35, zcr: 140,
+          embedUrl: 'https://www.myinstants.com/instant/vine-boom-sound-70972/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/vine-boom-sound-70972/'
+        },
+        {
+          id: 'bruh', name: 'BRUH (Оригинал)', emoji: '🗿', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Классический мемный «Bruh» (5.9M+ просмотров)', dur: 0.9, zcr: 240,
+          embedUrl: 'https://www.myinstants.com/instant/bruh/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/bruh/'
+        },
+        {
+          id: 'metal_pipe', name: 'Metal Pipe Clang', emoji: '🔩', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Грохот падающей железной трубы (2M+ просмотров)', dur: 1.6, zcr: 1180,
+          embedUrl: 'https://www.myinstants.com/instant/metal-pipe-clang-80894/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/metal-pipe-clang-80894/'
+        },
+        {
+          id: 'mj_hee_hee', name: 'Michael Jackson Hee Hee', emoji: '🕺', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Культовое высокое «Хи-хи!» (1.2M+ просмотров)', dur: 1.2, zcr: 860,
+          embedUrl: 'https://www.myinstants.com/instant/michael-jackson-hee-hee-40277/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/michael-jackson-hee-hee-40277/'
+        },
+        {
+          id: 'omg_meme', name: 'Oh My God Meme', emoji: '😱', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Эмоциональное «О май гад!» (1M+ просмотров)', dur: 1.4, zcr: 640,
+          embedUrl: 'https://www.myinstants.com/instant/oh-my-god-meme-88573/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/oh-my-god-meme-88573/'
+        },
+        {
+          id: 'sad_trombone', name: 'Грустный тромбон', emoji: '🎺', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Оригинальное «уа-уа-уа-уааа» при фейле', dur: 2.3, zcr: 320,
+          embedUrl: 'https://www.myinstants.com/instant/sad-trombone/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/sad-trombone/'
+        },
+        {
+          id: 'mlg_airhorn', name: 'MLG Air Horn', emoji: '📯', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Классический тройной MLG-клаксон', dur: 1.7, zcr: 560,
+          embedUrl: 'https://www.myinstants.com/instant/mlg-air-horn-_-/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/mlg-air-horn-_-/'
+        },
+        {
+          id: 'taco_bell', name: 'LOUD Taco Bell Bong', emoji: '🛎️', pack: 'classic', tag: 'КЛАССИКА',
+          desc: 'Громкий колокол Taco Bell', dur: 1.9, zcr: 390,
+          embedUrl: 'https://www.myinstants.com/instant/loud-taco-bell-bong-25174/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/loud-taco-bell-bong-25174/'
+        },
+
+        // GAMING & NOTIFICATIONS
+        {
+          id: 'among_us', name: 'Among Us Role Reveal', emoji: '🚨', pack: 'gaming', tag: 'ИГРЫ',
+          desc: 'Оригинальный звук выдачи роли в Among Us', dur: 1.5, zcr: 430,
+          embedUrl: 'https://www.myinstants.com/instant/among-us-role-reveal-15722/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/among-us-role-reveal-15722/'
+        },
+        {
+          id: 'discord', name: 'Discord Notification', emoji: '🔔', pack: 'gaming', tag: 'ЗВОНКИ',
+          desc: 'Пинг сообщения Discord (3.8M+ просмотров)', dur: 0.7, zcr: 790,
+          embedUrl: 'https://www.myinstants.com/instant/discord-notification-38119/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/discord-notification-38119/'
+        },
+        {
+          id: 'apple_pay', name: 'Apple Pay (Динь!)', emoji: '💳', pack: 'gaming', tag: 'ЗВУКИ',
+          desc: 'Оплата Apple Pay (4.7M+ просмотров)', dur: 0.85, zcr: 1020,
+          embedUrl: 'https://www.myinstants.com/instant/apple-pay-45496/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/apple-pay-45496/'
+        },
+        {
+          id: 'win_xp', name: 'Ошибка Windows XP', emoji: '💻', pack: 'gaming', tag: 'ОЛДЫ',
+          desc: 'Оригинальный системный «ты-дын!» XP', dur: 0.9, zcr: 540,
+          embedUrl: 'https://www.myinstants.com/instant/windows-xp-error-sound-effect-95716/embed/',
+          pageUrl: 'https://www.myinstants.com/en/instant/windows-xp-error-sound-effect-95716/'
+        }
+      ];
+
+      const state = {
+        view: 'lobby',
+        lobbyFilter: 'all',
+        roomCode: null,
+        isHost: false,
+        myId: 'p_' + Math.random().toString(36).slice(2, 8),
+        myName: 'Хост',
+        myAvatar: '👑',
+        players: [],
+        rounds: 3,
+        pack: 'all',
+        currentRound: 1,
+        turnIndex: 0,
+        currentMeme: MEME_SOUNDS[0], // Starts with 67!
+        voiceEnabled: true,
+        autoCutEnabled: true,
+        cutOffsetSec: 0,
+        history: [],
+        lastResult: null,
+        hasAttemptedThisTurn: false,
+        customBuffers: {},
+        peer: null,
+        peerConns: [],
+        hostConn: null,
+        bc: null,
+        netMode: 'local'
+      };
+
+      let audioCtx = null;
+      const targetBufferCache = {};
+      let lastUserAudioBuffer = null;
+      let lastUserWave = null;
+      let isRecording = false;
+      let recorderStream = null;
+      let recorderProcessor = null;
+      let recorderSource = null;
+      let recordedChunks = [];
+      let recordTimer = null;
+      let embedCutTimer = null;
+      let embedCutRaf = null;
+      let embedCutActive = false;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function showToast(msg, type = 'info') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'fixed top-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-semibold text-white shadow-2xl slide-up ' +
+          (type === 'error' ? 'border-rose-500/50 bg-rose-950/95' :
+           type === 'success' ? 'border-emerald-500/50 bg-emerald-950/95' :
+           'border-violet-400/40 bg-slate-900/95');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.classList.add('hidden'); }, 3200);
+      }
+
+      function setNetBadge(text, color = 'emerald') {
+        const badge = document.getElementById('netStatusBadge');
+        document.getElementById('netStatusText').textContent = text;
+        const map = {
+          emerald: ['border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-300', 'bg-emerald-400'],
+          cyan: ['border-cyan-500/30', 'bg-cyan-500/10', 'text-cyan-300', 'bg-cyan-400'],
+          amber: ['border-amber-500/30', 'bg-amber-500/10', 'text-amber-300', 'bg-amber-400']
+        };
+        const c = map[color] || map.emerald;
+        badge.className = `inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold ${c[0]} ${c[1]} ${c[2]}`;
+        badge.querySelector('span').className = `h-2 w-2 rounded-full ${c[3]}`;
+      }
+
+      function speakText(text) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ru-RU';
+          u.rate = 1.04;
+          u.pitch = 1.05;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function getFilteredMemes() {
+        if (state.pack === 'all') return MEME_SOUNDS;
+        return MEME_SOUNDS.filter(m => m.pack === state.pack || m.isCustom);
+      }
+
+      function pickRandomMeme(excludeId) {
+        const list = getFilteredMemes();
+        const pool = list.length > 1 ? list.filter(m => m.id !== excludeId) : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // --- Target rhythm/envelope profile for waveform & scoring ---
+      function generateTargetEnvelopeBuffer(meme) {
+        if (state.customBuffers[meme.id]) return state.customBuffers[meme.id];
+        if (targetBufferCache[meme.id]) return targetBufferCache[meme.id];
+
+        const ctx = getAudioCtx();
+        const sr = ctx.sampleRate;
+        const dur = meme.dur || 1.3;
+        const length = Math.floor(sr * dur);
+        const buf = ctx.createBuffer(1, length, sr);
+        const d = buf.getChannelData(0);
+        const baseF = Math.max(110, Math.min(950, meme.zcr || 420));
+
+        for (let i = 0; i < length; i++) {
+          const t = i / sr;
+          const nt = t / dur;
+          let env = 1;
+          if (meme.id === 'six_seven_main' || meme.id === 'six_seven_alt') {
+            // Two distinct rhythmic syllables: "SIX - SEVEN!"
+            env = (nt < 0.42) ? Math.sin((nt / 0.42) * Math.PI) : (nt > 0.48 ? Math.sin(((nt - 0.48) / 0.52) * Math.PI) * 1.15 : 0.08);
+          } else if (meme.id.startsWith('fahhh')) {
+            // Explosive attack then sustained shout
+            env = nt < 0.08 ? nt / 0.08 : Math.exp(-(nt - 0.08) * 1.8);
+          } else if (meme.id === 'tuco_get_out') {
+            env = (nt < 0.36) ? Math.sin((nt / 0.36) * Math.PI) * 0.9 : (nt > 0.42 ? Math.sin(((nt - 0.42) / 0.58) * Math.PI) * 1.1 : 0.05);
+          } else if (meme.id === 'discord' || meme.id === 'apple_pay') {
+            env = (nt < 0.35) ? Math.exp(-nt * 8) : (nt > 0.35 ? Math.exp(-(nt - 0.35) * 6) : 0);
+          } else if (meme.id === 'mlg_airhorn') {
+            env = (nt < 0.14 || (nt > 0.22 && nt < 0.36) || nt > 0.44) ? 0.95 : 0.06;
+          } else {
+            env = nt < 0.05 ? nt / 0.05 : Math.exp(-nt * 2.2);
+          }
+          d[i] = Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * baseF * (1 - nt * 0.2) * t) * env * 0.8));
+        }
+        targetBufferCache[meme.id] = buf;
+        return buf;
+      }
+
+      function playBuffer(buf) {
+        const ctx = getAudioCtx();
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start();
+      }
+
+      // --- Audio Analysis & Similarity Scoring ---
+      function extractFeatures(samples, sampleRate, bins = 64) {
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const a = Math.abs(samples[i]);
+          if (a > peak) peak = a;
+        }
+        const thresh = Math.max(0.02, peak * 0.12);
+        let start = 0, end = samples.length - 1;
+        while (start < end && Math.abs(samples[start]) < thresh) start++;
+        while (end > start && Math.abs(samples[end]) < thresh) end--;
+
+        const trimmed = samples.slice(start, end + 1);
+        const dur = trimmed.length / sampleRate;
+        const env = new Float32Array(bins);
+        const step = Math.max(1, Math.floor(trimmed.length / bins));
+        let maxE = 0;
+        for (let b = 0; b < bins; b++) {
+          let sum = 0;
+          const s = b * step;
+          const e = Math.min(trimmed.length, s + step);
+          for (let i = s; i < e; i++) sum += trimmed[i] * trimmed[i];
+          env[b] = e > s ? Math.sqrt(sum / (e - s)) : 0;
+          if (env[b] > maxE) maxE = env[b];
+        }
+        if (maxE > 0) for (let b = 0; b < bins; b++) env[b] /= maxE;
+
+        let zc = 0;
+        for (let i = 1; i < trimmed.length; i++) {
+          if ((trimmed[i] >= 0 && trimmed[i - 1] < 0) || (trimmed[i] < 0 && trimmed[i - 1] >= 0)) zc++;
+        }
+        const zcr = trimmed.length > 1 ? (zc / trimmed.length) * sampleRate : 0;
+        return { env, dur, zcr, peak };
+      }
+
+      function computeSimilarity(refBuf, userSamples, userSR) {
+        const ref = extractFeatures(refBuf.getChannelData(0), refBuf.sampleRate, 64);
+        const usr = extractFeatures(userSamples, userSR, 64);
+        if (usr.peak < 0.015 || usr.dur < 0.08) {
+          return { total: 8, env: 5, dur: 10, pitch: 10, refEnv: ref.env, usrEnv: usr.env, tooQuiet: true };
+        }
+        let dot = 0, na = 0, nb = 0;
+        for (let i = 0; i < 64; i++) {
+          dot += ref.env[i] * usr.env[i];
+          na += ref.env[i] * ref.env[i];
+          nb += usr.env[i] * usr.env[i];
+        }
+        const cos = (na > 0 && nb > 0) ? dot / Math.sqrt(na * nb) : 0;
+        const envScore = Math.min(100, Math.round(Math.pow(Math.max(0, cos), 0.72) * 100));
+        const ratio = Math.min(ref.dur, usr.dur) / Math.max(ref.dur, usr.dur, 0.01);
+        const durScore = Math.min(100, Math.round(Math.pow(ratio, 0.65) * 100));
+        const logDiff = Math.abs(Math.log2(Math.max(80, ref.zcr) / Math.max(80, usr.zcr)));
+        const pitchScore = Math.max(15, Math.min(100, Math.round(100 - logDiff * 24)));
+        const total = Math.max(10, Math.min(99, Math.round(envScore * 0.45 + durScore * 0.30 + pitchScore * 0.25)));
+        return { total, env: envScore, dur: durScore, pitch: pitchScore, refEnv: ref.env, usrEnv: usr.env };
+      }
+
+      function getVerdict(score) {
+        if (score >= 90) return '🔥 ЛЕГЕНДА! Чистейший оригинал!';
+        if (score >= 75) return '😎 Мощно! Почти один в один!';
+        if (score >= 55) return '👍 Неплохо! Ритм почти попал';
+        if (score >= 35) return '😂 Угарно, но оригинал не узнал';
+        return '🗿 Вообще мимо, зато от души!';
+      }
+
+      function drawWaveforms(refEnv, usrEnv = null) {
+        const canvas = document.getElementById('waveCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, rect.width || 560);
+        const h = 108;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+        const bins = refEnv.length;
+        const gap = w / bins;
+        const barW = Math.max(2, gap * 0.58);
+
+        for (let i = 0; i < bins; i++) {
+          const val = Math.max(0.05, refEnv[i]);
+          const bh = val * (h * 0.42);
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
+          ctx.fillRect(i * gap + (gap - barW) / 2, h / 2 - bh, barW, bh * 2);
+        }
+        if (usrEnv) {
+          for (let i = 0; i < bins; i++) {
+            const val = Math.max(0.03, usrEnv[i]);
+            const bh = val * (h * 0.36);
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.85)';
+            ctx.fillRect(i * gap + (gap - barW) / 2 + 1, h / 2 - bh, Math.max(1.5, barW - 2), bh * 2);
+          }
+        }
+      }
+
+      // --- Multiplayer Sync ---
+      function setupBroadcast(code) {
+        if (state.bc) { try { state.bc.close(); } catch (e) {} }
+        try {
+          state.bc = new BroadcastChannel('memebattle_' + code);
+          state.bc.onmessage = (ev) => handleNetMessage(ev.data, null);
+        } catch (e) {}
+      }
+
+      function broadcastData(msg) {
+        if (state.bc) { try { state.bc.postMessage(msg); } catch (e) {} }
+        if (state.isHost) {
+          state.peerConns.forEach(c => { if (c && c.open) { try { c.send(msg); } catch (e) {} } });
+        } else if (state.hostConn && state.hostConn.open) {
+          try { state.hostConn.send(msg); } catch (e) {}
+        }
+      }
+
+      function syncStateToAll() {
+        broadcastData({
+          type: 'SYNC_STATE',
+          roomCode: state.roomCode,
+          players: state.players,
+          rounds: state.rounds,
+          pack: state.pack,
+          view: state.view,
+          currentRound: state.currentRound,
+          turnIndex: state.turnIndex,
+          currentMemeId: state.currentMeme.id,
+          history: state.history
+        });
+      }
+
+      function handleNetMessage(data, conn) {
+        if (!data || !data.type) return;
+        if (data.type === 'JOIN_REQUEST' && state.isHost) {
+          if (state.players.length >= MAX_PLAYERS) {
+            if (conn) conn.send({ type: 'ERROR', message: 'Комната заполнена (максимум 5 игроков)' });
+            return;
+          }
+          if (!state.players.find(p => p.id === data.player.id)) {
+            state.players.push({ ...data.player, isHost: false, isLocal: false, totalScore: 0, attempts: [] });
+            showToast(`${data.player.avatar} ${data.player.name} подключился!`, 'success');
+            speakText(`${data.player.name} зашёл в комнату`);
+          }
+          renderLobby();
+          syncStateToAll();
+        } else if (data.type === 'SYNC_STATE' && !state.isHost) {
+          const prevTurn = state.turnIndex, prevRound = state.currentRound, prevView = state.view;
+          state.roomCode = data.roomCode;
+          state.players = data.players;
+          state.rounds = data.rounds;
+          state.pack = data.pack;
+          state.view = data.view;
+          state.currentRound = data.currentRound;
+          state.turnIndex = data.turnIndex;
+          state.history = data.history || [];
+          const found = MEME_SOUNDS.find(m => m.id === data.currentMemeId);
+          if (found) state.currentMeme = found;
+          renderAll();
+          if (prevView !== state.view && state.view === 'game') announceCurrentTurn();
+          else if (state.view === 'game' && (prevTurn !== state.turnIndex || prevRound !== state.currentRound)) {
+            resetScoreUI();
+            announceCurrentTurn();
+          }
+        } else if (data.type === 'SCORE_SUBMIT' && state.isHost) {
+          applyPlayerScore(data.playerId, data.memeId, data.scoreResult);
+          syncStateToAll();
+        } else if (data.type === 'ERROR') {
+          showToast(data.message, 'error');
+        }
+      }
+
+      function initHostPeer(code) {
+        if (typeof Peer === 'undefined') { setNetBadge('Локально / Вкладки', 'amber'); return; }
+        try {
+          if (state.peer) state.peer.destroy();
+          state.peer = new Peer('memebattle-room-' + code);
+          setNetBadge('Онлайн P2P...', 'cyan');
+          state.peer.on('open', () => { state.netMode = 'p2p'; setNetBadge('Онлайн: ' + code, 'emerald'); });
+          state.peer.on('connection', (conn) => {
+            state.peerConns.push(conn);
+            conn.on('data', (d) => handleNetMessage(d, conn));
+            conn.on('open', () => syncStateToAll());
+          });
+          state.peer.on('error', () => { state.netMode = 'local'; setNetBadge('Локально / Вкладки', 'amber'); });
+        } catch (e) { setNetBadge('Локально / Вкладки', 'amber'); }
+      }
+
+      function joinPeerRoom(code) {
+        state.roomCode = code;
+        state.isHost = false;
+        setupBroadcast(code);
+        const me = { id: state.myId, name: state.myName, avatar: state.myAvatar };
+        broadcastData({ type: 'JOIN_REQUEST', player: me });
+        if (typeof Peer !== 'undefined') {
+          try {
+            if (state.peer) state.peer.destroy();
+            state.peer = new Peer();
+            setNetBadge('Подключение...', 'cyan');
+            state.peer.on('open', () => {
+              const conn = state.peer.connect('memebattle-room-' + code);
+              state.hostConn = conn;
+              conn.on('open', () => {
+                setNetBadge('Онлайн: ' + code, 'emerald');
+                conn.send({ type: 'JOIN_REQUEST', player: me });
+                showToast('Подключено к комнате ' + code + '!', 'success');
+              });
+              conn.on('data', (d) => handleNetMessage(d, conn));
+              conn.on('error', () => setNetBadge('Поиск вкладок...', 'amber'));
+            });
+            state.peer.on('error', () => setNetBadge('Локально / Вкладки', 'amber'));
+          } catch (e) { setNetBadge('Локально / Вкладки', 'amber'); }
+        }
+        document.getElementById('roomCodeBox').classList.remove('hidden');
+        document.getElementById('roomCodeDisplay').textContent = code;
+      }
+
+      function createRoom() {
+        state.myName = document.getElementById('playerNameInput').value.trim() || 'Хост';
+        state.rounds = parseInt(document.getElementById('roundsSelect').value, 10) || 3;
+        state.pack = document.getElementById('packSelect').value || 'all';
+        state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+        state.isHost = true;
+        state.players = [{ id: state.myId, name: state.myName, avatar: state.myAvatar, isHost: true, isLocal: true, totalScore: 0, attempts: [] }];
+        state.history = [];
+        setupBroadcast(state.roomCode);
+        initHostPeer(state.roomCode);
+        showToast('Комната создана! Код: ' + state.roomCode, 'success');
+        speakText(`Комната создана. Код ${state.roomCode.split('').join(' ')}. Сначала ходит хост.`);
+        renderLobby();
+      }
+
+      function addLocalGuest() {
+        if (!state.roomCode) createRoom();
+        if (state.players.length >= MAX_PLAYERS) { showToast('Максимум 5 игроков в комнате', 'error'); return; }
+        const inp = document.getElementById('localGuestName');
+        const guestName = inp.value.trim() || `Игрок ${state.players.length + 1}`;
+        const used = new Set(state.players.map(p => p.avatar));
+        const avatar = AVATARS.find(a => !used.has(a)) || AVATARS[state.players.length % AVATARS.length];
+        state.players.push({ id: 'loc_' + Math.random().toString(36).slice(2, 7), name: guestName, avatar, isHost: false, isLocal: true, totalScore: 0, attempts: [] });
+        inp.value = '';
+        renderLobby();
+        syncStateToAll();
+      }
+
+      function startGame(specificMeme = null) {
+        if (state.players.length === 0) return;
+        state.view = 'game';
+        state.currentRound = 1;
+        state.turnIndex = 0; // HOST FIRST
+        state.history = [];
+        state.players.forEach(p => { p.totalScore = 0; p.attempts = []; });
+        state.currentMeme = specificMeme || pickRandomMeme(null);
+        renderAll();
+        resetScoreUI();
+        announceCurrentTurn();
+        syncStateToAll();
+      }
+
+      function announceCurrentTurn() {
+        const p = state.players[state.turnIndex];
+        if (!p) return;
+        const pos = state.turnIndex + 1;
+        speakText(`${p.isHost ? 'Ходит хост ' + p.name : 'Очередь игрока номер ' + pos + ': ' + p.name}. Мем: ${state.currentMeme.name}.`);
+      }
+
+      function clearEmbedCutTimers() {
+        clearTimeout(embedCutTimer);
+        if (embedCutRaf) cancelAnimationFrame(embedCutRaf);
+        embedCutActive = false;
+        const wrap = document.getElementById('cutProgressWrap');
+        const bar = document.getElementById('cutProgressBar');
+        if (wrap) wrap.classList.add('hidden');
+        if (bar) bar.style.width = '100%';
+      }
+
+      function stopAndReloadEmbed(silent = false) {
+        clearEmbedCutTimers();
+        if (state.currentMeme && !state.currentMeme.isCustom) {
+          const box = document.getElementById('embedFrameBox');
+          if (box) {
+            box.innerHTML = '';
+            // Re-insert iframe after a tiny tick so the previous audio stream dies instantly
+            setTimeout(() => {
+              if (state.view === 'game' && state.currentMeme && !state.currentMeme.isCustom) {
+                box.innerHTML = `<iframe src="${state.currentMeme.embedUrl}" title="${state.currentMeme.name}" allow="autoplay"></iframe>`;
+              }
+            }, 60);
+          }
+          if (!silent) showToast(`✂️ Остановлено! Только популярная часть (${(state.currentMeme.dur || 1.6).toFixed(1)} с)`, 'info');
+        }
+      }
+
+      function startEmbedAutoCut() {
+        if (!state.autoCutEnabled || embedCutActive || state.view !== 'game' || !state.currentMeme || state.currentMeme.isCustom || !state.currentMeme.isShortCut) return;
+        const cutSec = Math.max(1.2, state.currentMeme.dur || 3.0);
+        // Add tiny buffer for iframe audio start latency
+        const cutMs = Math.round((cutSec + state.cutOffsetSec) * 1000) + 650;
+        const startTime = performance.now();
+        embedCutActive = true;
+
+        const wrap = document.getElementById('cutProgressWrap');
+        const bar = document.getElementById('cutProgressBar');
+        const hint = document.getElementById('cutHintText');
+        if (wrap) wrap.classList.remove('hidden');
+        const dispSec = Math.max(0.8, cutSec + state.cutOffsetSec);
+        if (hint) hint.textContent = `✂️ Стоп через ${dispSec.toFixed(1)} с...`;
+
+        function tick(now) {
+          if (!embedCutActive) return;
+          const left = Math.max(0, 1 - (now - startTime) / cutMs);
+          if (bar) bar.style.width = `${left * 100}%`;
+          if (left > 0) embedCutRaf = requestAnimationFrame(tick);
+        }
+        embedCutRaf = requestAnimationFrame(tick);
+
+        embedCutTimer = setTimeout(() => {
+          stopAndReloadEmbed(false);
+          if (hint) hint.textContent = `Готово! Хук ~${dispSec.toFixed(1)} с`;
+        }, cutMs);
+      }
+
+      function updateCutReadout() {
+        const el = document.getElementById('cutSecReadout');
+        if (!el || !state.currentMeme) return;
+        const base = state.currentMeme.isShortCut ? (state.currentMeme.dur || 2.2) : Math.min(3.2, (state.currentMeme.dur || 2.2) + 0.45);
+        el.textContent = Math.max(0.8, base + state.cutOffsetSec).toFixed(1) + 'с';
+      }
+
+      function renderMemeEmbed() {
+        clearEmbedCutTimers();
+        updateCutReadout();
+        const box = document.getElementById('embedFrameBox');
+        const link = document.getElementById('openOriginalPageLink');
+        if (state.currentMeme.isCustom) {
+          box.innerHTML = `<div class="flex h-full flex-col items-center justify-center bg-slate-900 p-2 text-center text-white">
+            <button type="button" id="playCustomBtn" class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 text-3xl shadow-lg active:scale-95">▶</button>
+            <span class="mt-2 text-[10px] font-bold text-cyan-300">Свой MP3</span>
+          </div>`;
+          document.getElementById('playCustomBtn').addEventListener('click', () => {
+            if (state.customBuffers[state.currentMeme.id]) playBuffer(state.customBuffers[state.currentMeme.id]);
+          });
+          link.classList.add('hidden');
+        } else {
+          box.innerHTML = `<iframe src="${state.currentMeme.embedUrl}" title="${state.currentMeme.name}" allow="autoplay"></iframe>`;
+          link.href = state.currentMeme.pageUrl;
+          link.classList.remove('hidden');
+        }
+      }
+
+      function resetScoreUI() {
+        state.hasAttemptedThisTurn = false;
+        state.lastResult = null;
+        lastUserAudioBuffer = null;
+        lastUserWave = null;
+        document.getElementById('scoreNumber').textContent = '—';
+        document.getElementById('scoreBarFill').style.width = '0%';
+        document.getElementById('verdictText').textContent = 'Ждём твою попытку...';
+        document.getElementById('metricEnv').textContent = '—';
+        document.getElementById('metricDur').textContent = '—';
+        document.getElementById('metricPitch').textContent = '—';
+        document.getElementById('playUserBtn').disabled = true;
+        document.getElementById('nextTurnBtn').disabled = true;
+        document.getElementById('micStatus').textContent = '1) Нажми оригинальную кнопку слева. 2) Нажми «Нажми и повтори звук» и изобрази мем в микрофон!';
+        renderMemeEmbed();
+
+        const refBuf = generateTargetEnvelopeBuffer(state.currentMeme);
+        const refFeat = extractFeatures(refBuf.getChannelData(0), refBuf.sampleRate, 64);
+        drawWaveforms(refFeat.env, null);
+      }
+
+      function applyPlayerScore(playerId, memeId, res) {
+        const p = state.players.find(pl => pl.id === playerId);
+        if (!p) return;
+        const meme = MEME_SOUNDS.find(m => m.id === memeId) || state.currentMeme;
+        p.totalScore += res.total;
+        p.attempts.push({ meme: meme.name, score: res.total });
+        state.history.unshift({ playerName: p.name, avatar: p.avatar, memeName: meme.name, memeEmoji: meme.emoji, score: res.total, round: state.currentRound });
+        if (state.history.length > 25) state.history.pop();
+        renderGamePanels();
+      }
+
+      function displayScoreResult(res) {
+        state.lastResult = res;
+        state.hasAttemptedThisTurn = true;
+        drawWaveforms(res.refEnv, res.usrEnv);
+
+        const numEl = document.getElementById('scoreNumber');
+        const barEl = document.getElementById('scoreBarFill');
+        let cur = 0;
+        clearInterval(numEl._anim);
+        numEl._anim = setInterval(() => {
+          cur += Math.max(1, Math.ceil((res.total - cur) / 6));
+          if (cur >= res.total) { cur = res.total; clearInterval(numEl._anim); }
+          numEl.textContent = cur;
+        }, 28);
+
+        barEl.style.width = `${res.total}%`;
+        barEl.className = 'score-fill h-full rounded-full ' + (
+          res.total >= 80 ? 'bg-gradient-to-r from-emerald-400 via-lime-400 to-cyan-300' :
+          res.total >= 55 ? 'bg-gradient-to-r from-amber-400 to-lime-400' :
+          'bg-gradient-to-r from-rose-500 to-amber-400'
+        );
+
+        document.getElementById('verdictText').textContent = res.tooQuiet ? 'Слишком тихо — микрофон почти не услышал звук!' : getVerdict(res.total);
+        document.getElementById('metricEnv').textContent = `${res.env}/100`;
+        document.getElementById('metricDur').textContent = `${res.dur}/100`;
+        document.getElementById('metricPitch').textContent = `${res.pitch}/100`;
+        document.getElementById('nextTurnBtn').disabled = false;
+
+        if (res.total >= 80 && typeof confetti === 'function') confetti({ particleCount: 45, spread: 60, origin: { y: 0.72 } });
+
+        const activeP = state.players[state.turnIndex];
+        if (activeP) {
+          if (state.isHost) { applyPlayerScore(activeP.id, state.currentMeme.id, res); syncStateToAll(); }
+          else { broadcastData({ type: 'SCORE_SUBMIT', playerId: activeP.id, memeId: state.currentMeme.id, scoreResult: res }); applyPlayerScore(activeP.id, state.currentMeme.id, res); }
+        }
+        speakText(`${res.total} из ста!`);
+      }
+
+      function nextTurn() {
+        state.turnIndex += 1;
+        if (state.turnIndex >= state.players.length) { state.turnIndex = 0; state.currentRound += 1; }
+        if (state.currentRound > state.rounds) {
+          state.view = 'result';
+          renderAll();
+          if (typeof confetti === 'function') confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+          const sorted = [...state.players].sort((a, b) => b.totalScore - a.totalScore);
+          if (sorted[0]) speakText(`Победитель мем-баттла: ${sorted[0].name}!`);
+          syncStateToAll();
+          return;
+        }
+        state.cutOffsetSec = 0;
+        state.currentMeme = pickRandomMeme(state.currentMeme.id);
+        renderGamePanels();
+        resetScoreUI();
+        announceCurrentTurn();
+        syncStateToAll();
+      }
+
+      async function startRecording() {
+        if (isRecording) { stopRecording(); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Микрофон недоступен. Используй «Тест».', 'error');
+          return;
+        }
+        try {
+          const ctx = getAudioCtx();
+          recorderStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recorderSource = ctx.createMediaStreamSource(recorderStream);
+          recorderProcessor = ctx.createScriptProcessor(4096, 1, 1);
+          recordedChunks = [];
+          isRecording = true;
+
+          document.getElementById('recordBtn').classList.add('pulse-ring');
+          document.getElementById('recordBtnText').textContent = 'Идёт запись... нажми стоп';
+          document.getElementById('micStatus').textContent = 'Повтори мем в микрофон прямо сейчас!';
+
+          recorderProcessor.onaudioprocess = (e) => {
+            if (!isRecording) return;
+            const input = e.inputBuffer.getChannelData(0);
+            recordedChunks.push(new Float32Array(input));
+            let sum = 0;
+            for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+            document.getElementById('liveLevelFill').style.width = `${Math.min(100, Math.sqrt(sum / input.length) * 380)}%`;
+          };
+          recorderSource.connect(recorderProcessor);
+          recorderProcessor.connect(ctx.destination);
+
+          clearTimeout(recordTimer);
+          recordTimer = setTimeout(() => { if (isRecording) stopRecording(); }, Math.min(4200, Math.max(1800, (state.currentMeme.dur || 2.0) * 1350)));
+        } catch (err) {
+          showToast('Нет доступа к микрофону. Можно нажать «Тест».', 'error');
+          document.getElementById('micStatus').textContent = 'Доступ к микрофону отклонён. Попробуй «Тест».';
+        }
+      }
+
+      function stopRecording() {
+        if (!isRecording) return;
+        isRecording = false;
+        clearTimeout(recordTimer);
+        document.getElementById('recordBtn').classList.remove('pulse-ring');
+        document.getElementById('recordBtnText').textContent = 'Нажми и повтори звук';
+        document.getElementById('liveLevelFill').style.width = '0%';
+
+        if (recorderProcessor) { recorderProcessor.disconnect(); recorderProcessor = null; }
+        if (recorderSource) { recorderSource.disconnect(); recorderSource = null; }
+        if (recorderStream) { recorderStream.getTracks().forEach(t => t.stop()); recorderStream = null; }
+
+        const totalLen = recordedChunks.reduce((acc, c) => acc + c.length, 0);
+        if (totalLen < 256) { showToast('Запись слишком короткая', 'error'); return; }
+        const merged = new Float32Array(totalLen);
+        let offset = 0;
+        for (const chunk of recordedChunks) { merged.set(chunk, offset); offset += chunk.length; }
+
+        const ctx = getAudioCtx();
+        const uBuf = ctx.createBuffer(1, merged.length, ctx.sampleRate);
+        uBuf.copyToChannel(merged, 0);
+        lastUserAudioBuffer = uBuf;
+        document.getElementById('playUserBtn').disabled = false;
+
+        const refBuf = generateTargetEnvelopeBuffer(state.currentMeme);
+        const result = computeSimilarity(refBuf, merged, ctx.sampleRate);
+        lastUserWave = result.usrEnv;
+        document.getElementById('micStatus').textContent = 'Готово! Сравнили твою волну с профилем мема.';
+        displayScoreResult(result);
+      }
+
+      function simulateAttempt() {
+        const refBuf = generateTargetEnvelopeBuffer(state.currentMeme);
+        const refFeat = extractFeatures(refBuf.getChannelData(0), refBuf.sampleRate, 64);
+        const q = 0.45 + Math.random() * 0.50;
+        const usrEnv = new Float32Array(64);
+        for (let i = 0; i < 64; i++) usrEnv[i] = Math.max(0.02, Math.min(1, refFeat.env[i] * q + Math.abs((Math.random() - 0.5) * (1 - q) * 0.65)));
+        const envScore = Math.min(99, Math.max(25, Math.round(q * 96 + (Math.random() * 10 - 5))));
+        const durScore = Math.min(99, Math.max(30, Math.round(q * 94 + (Math.random() * 12 - 6))));
+        const pitchScore = Math.min(99, Math.max(22, Math.round(q * 90 + (Math.random() * 18 - 9))));
+        document.getElementById('micStatus').textContent = 'Тестовая попытка (можешь записать и настоящий голос!).';
+        displayScoreResult({ total: Math.round(envScore * 0.45 + durScore * 0.30 + pitchScore * 0.25), env: envScore, dur: durScore, pitch: pitchScore, refEnv: refFeat.env, usrEnv });
+      }
+
+      // --- Renders ---
+      function renderAvatarPicker() {
+        const el = document.getElementById('avatarPicker');
+        el.innerHTML = AVATARS.map(av => `<button type="button" data-avatar="${av}" class="h-9 w-9 rounded-xl border text-lg transition ${state.myAvatar === av ? 'border-cyan-400 bg-cyan-500/20 scale-105' : 'border-slate-700 bg-slate-900 hover:border-slate-500'}">${av}</button>`).join('');
+        el.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { state.myAvatar = btn.dataset.avatar; renderAvatarPicker(); }));
+      }
+
+      function renderMemeGrids() {
+        const lobbyList = state.lobbyFilter === 'all' ? MEME_SOUNDS : MEME_SOUNDS.filter(m => m.pack === state.lobbyFilter || m.isCustom);
+        const lobbyGrid = document.getElementById('lobbyMemeGrid');
+        lobbyGrid.innerHTML = lobbyList.map(m => `
+          <button type="button" data-quick-meme="${m.id}" class="flex items-center gap-2 rounded-2xl border ${m.pack === 'new' ? 'border-rose-500/35 bg-rose-950/20' : 'border-slate-700/80 bg-slate-900/70'} p-2.5 text-left transition hover:border-cyan-400/60 hover:bg-slate-800/80 active:scale-95">
+            <span class="text-xl">${m.emoji}</span>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-bold text-white">${m.name}</div>
+              <div class="text-[10px] ${m.pack === 'new' ? 'text-rose-300' : 'text-cyan-300'}">${m.tag}</div>
+            </div>
+          </button>
+        `).join('');
+        lobbyGrid.querySelectorAll('[data-quick-meme]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = MEME_SOUNDS.find(x => x.id === btn.dataset.quickMeme);
+            if (!m) return;
+            if (!state.roomCode) createRoom();
+            startGame(m);
+          });
+        });
+
+        const q = (document.getElementById('modalSearchInput')?.value || '').trim().toLowerCase();
+        const modalFiltered = q ? MEME_SOUNDS.filter(m => (m.name + ' ' + m.desc + ' ' + m.tag).toLowerCase().includes(q)) : MEME_SOUNDS;
+        const modalList = document.getElementById('modalSoundList');
+        modalList.innerHTML = modalFiltered.map(m => `
+          <div class="flex items-center justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/85 p-3">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="text-2xl">${m.emoji}</span>
+              <div class="min-w-0">
+                <div class="truncate text-sm font-bold text-white">${m.name}</div>
+                <div class="truncate text-[11px] text-slate-400">${m.desc}</div>
+              </div>
+            </div>
+            <div class="flex shrink-0 gap-1.5">
+              ${!m.isCustom ? `<a href="${m.pageUrl}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-800 px-2 py-1.5 text-[11px] font-bold text-cyan-300 hover:bg-slate-700">↗ MP3</a>` : ''}
+              <button type="button" data-modal-use="${m.id}" class="rounded-lg bg-violet-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-violet-500">В игру</button>
+            </div>
+          </div>
+        `).join('');
+        modalList.querySelectorAll('[data-modal-use]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const found = MEME_SOUNDS.find(m => m.id === btn.dataset.modalUse);
+            if (!found) return;
+            document.getElementById('soundboardModal').classList.add('hidden');
+            document.getElementById('soundboardModal').classList.remove('flex');
+            if (state.view !== 'game') {
+              if (!state.roomCode) createRoom();
+              startGame(found);
+            } else {
+              state.currentMeme = found;
+              renderGamePanels();
+              resetScoreUI();
+              syncStateToAll();
+            }
+          });
+        });
+      }
+
+      function renderLobby() {
+        document.getElementById('playerCountBadge').textContent = `${state.players.length} / ${MAX_PLAYERS}`;
+        const codeBox = document.getElementById('roomCodeBox');
+        const addWrap = document.getElementById('addLocalPlayerWrap');
+        const qList = document.getElementById('queueList');
+        const startBtn = document.getElementById('startGameBtn');
+
+        if (state.roomCode) {
+          codeBox.classList.remove('hidden');
+          document.getElementById('roomCodeDisplay').textContent = state.roomCode;
+          addWrap.classList.toggle('hidden', !state.isHost);
+        } else {
+          codeBox.classList.add('hidden');
+          addWrap.classList.add('hidden');
+        }
+
+        if (state.players.length === 0) {
+          qList.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">Нажми «Создать комнату» или введи 4-значный код друга, чтобы занять очередь.</div>`;
+        } else {
+          qList.innerHTML = state.players.map((p, idx) => `
+            <div class="flex items-center justify-between gap-2 rounded-2xl border ${p.isHost ? 'border-amber-400/40 bg-amber-500/10' : 'border-slate-700/80 bg-slate-900/70'} px-3 py-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-800 text-[11px] font-black text-slate-300">${idx + 1}</span>
+                <span class="text-xl">${p.avatar}</span>
+                <div>
+                  <div class="text-sm font-bold text-white">${p.name} ${p.isHost ? '<span class="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black text-amber-300">ХОСТ</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-400">${idx === 0 ? 'Ходит первым' : `В очереди #${idx + 1}`}</div>
+                </div>
+              </div>
+              ${state.isHost && !p.isHost ? `<button type="button" data-kick="${p.id}" class="rounded-lg px-2 py-1 text-xs text-rose-400 hover:bg-rose-950/60">✕</button>` : ''}
+            </div>
+          `).join('');
+          qList.querySelectorAll('[data-kick]').forEach(btn => btn.addEventListener('click', () => {
+            state.players = state.players.filter(p => p.id !== btn.dataset.kick);
+            renderLobby();
+            syncStateToAll();
+          }));
+        }
+        startBtn.disabled = !(state.isHost && state.players.length >= 1);
+      }
+
+      function renderGamePanels() {
+        document.getElementById('gameCodeBadge').textContent = state.roomCode || '0000';
+        document.getElementById('roundBadge').textContent = `Раунд ${Math.min(state.currentRound, state.rounds)} / ${state.rounds}`;
+
+        const active = state.players[state.turnIndex] || state.players[0];
+        if (active) {
+          document.getElementById('activeTurnAvatar').textContent = active.avatar;
+          document.getElementById('activeTurnRole').textContent = active.isHost ? `ХОД ХОСТА (${state.turnIndex + 1} / ${state.players.length})` : `ОЧЕРЕДЬ #${state.turnIndex + 1} ИЗ ${state.players.length}`;
+          document.getElementById('activeTurnName').textContent = active.name;
+          document.getElementById('activeTurnPoints').textContent = active.totalScore;
+        }
+
+        document.getElementById('turnQueueStrip').innerHTML = state.players.map((p, idx) => `
+          <div class="flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-xs ${idx === state.turnIndex ? 'border-fuchsia-400 bg-fuchsia-500/20 text-white shadow-lg shadow-fuchsia-500/15' : 'border-slate-700/80 bg-slate-900/70 text-slate-400'}">
+            <span class="font-black text-[10px]">${idx + 1}.</span>
+            <span class="text-base">${p.avatar}</span>
+            <span class="font-bold">${p.name}</span>
+            <span class="rounded bg-slate-950/60 px-1.5 py-0.5 text-[10px] font-black text-cyan-300">${p.totalScore}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('memeEmoji').textContent = state.currentMeme.emoji;
+        document.getElementById('memeTitle').textContent = state.currentMeme.name;
+        document.getElementById('memeTag').textContent = state.currentMeme.tag;
+        document.getElementById('memeDesc').textContent = state.currentMeme.desc;
+        const cutBadge = document.getElementById('clipCutBadge');
+        const autoBtn = document.getElementById('autoCutToggleBtn');
+        const minusBtn = document.getElementById('cutMinusBtn');
+        const plusBtn = document.getElementById('cutPlusBtn');
+        const secEl = document.getElementById('cutSecReadout');
+        const hintEl = document.getElementById('cutHintText');
+        if (state.currentMeme.isShortCut) {
+          cutBadge.textContent = '✂️ ' + (state.currentMeme.clipNote || 'Брейнрот-отрывок');
+          cutBadge.classList.remove('hidden');
+          if (autoBtn) autoBtn.classList.remove('hidden');
+          if (minusBtn) minusBtn.classList.remove('hidden');
+          if (plusBtn) plusBtn.classList.remove('hidden');
+          if (secEl) secEl.classList.remove('hidden');
+          if (hintEl) hintEl.textContent = state.autoCutEnabled ? 'Обрезка только для брейнрота' : 'Играет целиком';
+        } else {
+          cutBadge.classList.add('hidden');
+          if (autoBtn) autoBtn.classList.add('hidden');
+          if (minusBtn) minusBtn.classList.add('hidden');
+          if (plusBtn) plusBtn.classList.add('hidden');
+          if (secEl) secEl.classList.add('hidden');
+          if (hintEl) hintEl.textContent = 'Играет целиком (без обрезки)';
+        }
+
+        const sorted = [...state.players].sort((a, b) => b.totalScore - a.totalScore);
+        document.getElementById('leaderboardList').innerHTML = sorted.map((p, i) => `
+          <div class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/75 px-3 py-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 text-center text-xs font-black ${i === 0 ? 'text-amber-300' : 'text-slate-400'}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</span>
+              <span class="text-lg">${p.avatar}</span>
+              <div>
+                <div class="text-xs font-bold text-white">${p.name}</div>
+                <div class="text-[10px] text-slate-500">попыток: ${p.attempts.length}</div>
+              </div>
+            </div>
+            <div class="text-sm font-black text-cyan-300 tabular-nums">${p.totalScore}</div>
+          </div>
+        `).join('');
+
+        const feed = document.getElementById('historyFeed');
+        feed.innerHTML = state.history.length === 0
+          ? `<div class="rounded-xl bg-slate-900/60 p-3 text-center text-slate-500">Пока никто не повторил мем</div>`
+          : state.history.map(h => `
+            <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+              <div class="min-w-0 truncate"><span class="mr-1">${h.avatar}</span><span class="font-bold text-white">${h.playerName}</span><span class="text-slate-400"> · ${h.memeEmoji} ${h.memeName}</span></div>
+              <span class="ml-2 shrink-0 rounded-lg bg-slate-950 px-2 py-0.5 font-black ${h.score >= 75 ? 'text-lime-300' : h.score >= 50 ? 'text-amber-300' : 'text-rose-300'}">${h.score}/100</span>
+            </div>
+          `).join('');
+      }
+
+      function renderResultView() {
+        const sorted = [...state.players].sort((a, b) => b.totalScore - a.totalScore);
+        document.getElementById('winnerSubtitle').textContent = sorted[0] ? `Чемпион: ${sorted[0].avatar} ${sorted[0].name} (${sorted[0].totalScore} очков)` : 'Игра завершена!';
+        document.getElementById('finalStandings').innerHTML = sorted.map((p, i) => `
+          <div class="flex items-center justify-between rounded-2xl border ${i === 0 ? 'border-amber-400/50 bg-amber-500/15' : 'border-slate-700 bg-slate-900/80'} px-4 py-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+              <span class="text-2xl">${p.avatar}</span>
+              <div>
+                <div class="font-extrabold text-white">${p.name}</div>
+                <div class="text-xs text-slate-400">Средняя похожесть: ${p.attempts.length ? Math.round(p.totalScore / p.attempts.length) : 0}/100</div>
+              </div>
+            </div>
+            <div class="text-xl font-black text-cyan-300 tabular-nums">${p.totalScore}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('lobbyView').classList.toggle('hidden', state.view !== 'lobby');
+        document.getElementById('gameView').classList.toggle('hidden', state.view !== 'game');
+        document.getElementById('resultView').classList.toggle('hidden', state.view !== 'result');
+        if (state.view === 'lobby') renderLobby();
+        if (state.view === 'game') renderGamePanels();
+        if (state.view === 'result') renderResultView();
+        renderMemeGrids();
+      }
+
+      // --- Events ---
+      document.querySelectorAll('.lobby-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lobbyFilter = btn.dataset.filter;
+          document.querySelectorAll('.lobby-filter').forEach(b => {
+            b.className = b === btn ? 'lobby-filter rounded-lg bg-violet-600 px-2.5 py-1 font-bold text-white' : 'lobby-filter rounded-lg bg-slate-800 px-2.5 py-1 font-bold text-slate-300 hover:text-white';
+          });
+          renderMemeGrids();
+        });
+      });
+
+      document.getElementById('tabCreate').addEventListener('click', () => {
+        document.getElementById('createPanel').classList.remove('hidden');
+        document.getElementById('joinPanel').classList.add('hidden');
+        document.getElementById('tabCreate').className = 'rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 py-2.5 text-xs font-bold text-white shadow transition sm:text-sm';
+        document.getElementById('tabJoin').className = 'rounded-xl py-2.5 text-xs font-bold text-slate-400 transition hover:text-white sm:text-sm';
+      });
+      document.getElementById('tabJoin').addEventListener('click', () => {
+        document.getElementById('joinPanel').classList.remove('hidden');
+        document.getElementById('createPanel').classList.add('hidden');
+        document.getElementById('tabJoin').className = 'rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 py-2.5 text-xs font-bold text-white shadow transition sm:text-sm';
+        document.getElementById('tabCreate').className = 'rounded-xl py-2.5 text-xs font-bold text-slate-400 transition hover:text-white sm:text-sm';
+      });
+
+      document.querySelectorAll('.keypad-btn').forEach(btn => btn.addEventListener('click', () => {
+        const inp = document.getElementById('joinCodeInput');
+        if (inp.value.length < 4) inp.value += btn.dataset.digit;
+      }));
+      document.getElementById('keypadClearBtn').addEventListener('click', () => { document.getElementById('joinCodeInput').value = ''; });
+      document.getElementById('keypadDelBtn').addEventListener('click', () => {
+        const inp = document.getElementById('joinCodeInput');
+        inp.value = inp.value.slice(0, -1);
+      });
+
+      document.getElementById('createRoomBtn').addEventListener('click', createRoom);
+      document.getElementById('joinRoomBtn').addEventListener('click', () => {
+        const code = document.getElementById('joinCodeInput').value.replace(/\D/g, '');
+        if (code.length !== 4) { showToast('Введи ровно 4 цифры кода комнаты', 'error'); return; }
+        state.myName = document.getElementById('playerNameInput').value.trim() || 'Игрок';
+        joinPeerRoom(code);
+      });
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        if (!state.roomCode) return;
+        const ok = () => showToast('Код ' + state.roomCode + ' скопирован!', 'success');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(state.roomCode).then(ok).catch(ok);
+        else ok();
+      });
+
+      document.getElementById('addLocalGuestBtn').addEventListener('click', addLocalGuest);
+      document.getElementById('localGuestName').addEventListener('keydown', (e) => { if (e.key === 'Enter') addLocalGuest(); });
+      document.getElementById('startGameBtn').addEventListener('click', () => startGame(null));
+      document.getElementById('quickSoloBtn').addEventListener('click', () => { createRoom(); startGame(MEME_SOUNDS[0]); });
+
+      document.getElementById('playBackupSynthBtn').addEventListener('click', () => {
+        const buf = generateTargetEnvelopeBuffer(state.currentMeme);
+        playBuffer(buf);
+      });
+      document.getElementById('recordBtn').addEventListener('click', startRecording);
+      document.getElementById('playUserBtn').addEventListener('click', () => { if (lastUserAudioBuffer) playBuffer(lastUserAudioBuffer); });
+      document.getElementById('demoAttemptBtn').addEventListener('click', simulateAttempt);
+      document.getElementById('nextTurnBtn').addEventListener('click', nextTurn);
+      document.getElementById('changeMemeBtn').addEventListener('click', () => {
+        state.cutOffsetSec = 0;
+        state.currentMeme = pickRandomMeme(state.currentMeme.id);
+        renderGamePanels();
+        resetScoreUI();
+        syncStateToAll();
+      });
+      document.getElementById('announceTurnBtn').addEventListener('click', announceCurrentTurn);
+      document.getElementById('leaveGameBtn').addEventListener('click', () => { state.view = 'lobby'; renderAll(); });
+      document.getElementById('playAgainBtn').addEventListener('click', () => startGame(null));
+      document.getElementById('backToLobbyBtn').addEventListener('click', () => { state.view = 'lobby'; renderAll(); });
+
+      document.getElementById('toggleVoiceBtn').addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🔊' : '🔇';
+        showToast(state.voiceEnabled ? 'Озвучка очереди включена' : 'Озвучка очереди выключена', 'info');
+      });
+
+      document.getElementById('modalSearchInput').addEventListener('input', renderMemeGrids);
+      document.getElementById('openSoundboardBtn').addEventListener('click', () => {
+        renderMemeGrids();
+        document.getElementById('soundboardModal').classList.remove('hidden');
+        document.getElementById('soundboardModal').classList.add('flex');
+      });
+      document.getElementById('closeSoundboardBtn').addEventListener('click', () => {
+        document.getElementById('soundboardModal').classList.add('hidden');
+        document.getElementById('soundboardModal').classList.remove('flex');
+      });
+
+      document.getElementById('customSoundFile').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const ctx = getAudioCtx();
+          const arr = await file.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arr);
+          const customId = 'custom_' + Date.now();
+          const name = document.getElementById('customSoundName').value.trim() || file.name.replace(/\.[^.]+$/, '').slice(0, 18);
+          let finalBuf = decoded;
+          if (decoded.duration > 3.0) {
+            const sr = decoded.sampleRate;
+            const winLen = Math.floor(sr * 2.2);
+            const ch = decoded.getChannelData(0);
+            let bestStart = 0, bestEnergy = -1;
+            const step = Math.floor(sr * 0.25);
+            for (let s = 0; s + winLen < ch.length; s += step) {
+              let e = 0;
+              for (let i = s; i < s + winLen; i += 8) e += ch[i] * ch[i];
+              if (e > bestEnergy) { bestEnergy = e; bestStart = s; }
+            }
+            const trimmed = ctx.createBuffer(1, winLen, sr);
+            trimmed.copyToChannel(ch.slice(bestStart, bestStart + winLen), 0);
+            finalBuf = trimmed;
+          }
+          state.customBuffers[customId] = finalBuf;
+          const obj = { id: customId, name, emoji: '🎧', pack: 'new', tag: 'СВОЙ MP3', desc: `Обрезано до хита (${finalBuf.duration.toFixed(1)} сек)`, dur: finalBuf.duration, isCustom: true };
+          MEME_SOUNDS.unshift(obj);
+          document.getElementById('customSoundName').value = '';
+          renderMemeGrids();
+          showToast(`Мем «${name}» добавлен!`, 'success');
+        } catch (err) {
+          showToast('Не удалось прочитать аудиофайл', 'error');
+        }
+      });
+
+      // Automatically start cut-off timer when the user clicks inside the Myinstants iframe
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (active && active.tagName === 'IFRAME' && state.view === 'game') {
+            startEmbedAutoCut();
+            // Return focus smoothly after a beat so subsequent clicks also trigger auto-cut
+            setTimeout(() => { try { window.focus(); } catch (e) {} }, 250);
+          }
+        }, 40);
+      });
+
+      document.getElementById('stopEmbedNowBtn').addEventListener('click', () => {
+        stopAndReloadEmbed(true);
+        document.getElementById('cutHintText').textContent = 'Остановлено вручную';
+      });
+
+      document.getElementById('cutMinusBtn').addEventListener('click', () => {
+        state.cutOffsetSec = Math.max(-1.2, Math.round((state.cutOffsetSec - 0.2) * 10) / 10);
+        updateCutReadout();
+      });
+      document.getElementById('cutPlusBtn').addEventListener('click', () => {
+        state.cutOffsetSec = Math.min(2.5, Math.round((state.cutOffsetSec + 0.2) * 10) / 10);
+        updateCutReadout();
+      });
+      document.getElementById('autoCutToggleBtn').addEventListener('click', () => {
+        state.autoCutEnabled = !state.autoCutEnabled;
+        const btn = document.getElementById('autoCutToggleBtn');
+        const hint = document.getElementById('cutHintText');
+        btn.textContent = state.autoCutEnabled ? '✂️ ВКЛ' : '✂️ ВЫКЛ';
+        btn.className = state.autoCutEnabled
+          ? 'rounded-lg border border-amber-400/50 bg-amber-500/20 px-1.5 py-1 text-[10px] font-extrabold text-amber-200'
+          : 'rounded-lg border border-slate-600 bg-slate-800 px-1.5 py-1 text-[10px] font-extrabold text-slate-400';
+        hint.textContent = state.autoCutEnabled ? 'Авто-обрезка при клике' : 'Играет до конца';
+        if (!state.autoCutEnabled) clearEmbedCutTimers();
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.view === 'game') {
+          const refBuf = generateTargetEnvelopeBuffer(state.currentMeme);
+          const feat = extractFeatures(refBuf.getChannelData(0), refBuf.sampleRate, 64);
+          drawWaveforms(feat.env, lastUserWave);
+        }
+      });
+
+      renderAvatarPicker();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
